@@ -131,16 +131,17 @@ pub async fn compile_solution(
     match compilation_result.status.code() {
         Some(0) => Ok(()),
         code => {
-            let compilation_log = String::from_utf8_lossy(&compilation_result.stderr);
+            let compilation_log = format!(
+                "{}{}",
+                String::from_utf8_lossy(&compilation_result.stdout),
+                String::from_utf8_lossy(&compilation_result.stderr)
+            );
             tracing::warn!(
                 ?code,
                 stderr = %compilation_log,
                 "solution compilation failed"
             );
-            Err((
-                TestingVerdict::CompilationError,
-                compilation_log.to_string(),
-            ))
+            Err((TestingVerdict::CompilationError, compilation_log))
         }
     }
 }

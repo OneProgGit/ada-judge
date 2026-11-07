@@ -24,13 +24,14 @@ argon2 = { version = "0.6.0" }
 jsonwebtoken = { version = "11.1.0", features = ["aws_lc_rs"] }
 tower-http = { version = "0.7.1", features = ["cors", "trace"] }
 zip-extensions = "0.14.1"
-toml = "1.1.8+spec-1.1.0"
-uuid = { version = "1.29.0", features = ["v4"] }
+toml = "1.2.1+spec-1.1.0"
+uuid = { version = "1.29.1", features = ["v4"] }
 tokio-util = { version = "0.7.20", features = ["io"] }
 dashmap = "6.2.1"
 futures-util = "0.3.34"
 url = "2.5.8"
 axum-governor = "2.1.2"
+ipnet = "2.12.2"
 
 [workspace]
 members = [

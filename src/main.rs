@@ -37,6 +37,7 @@ use crate::{
         rights::{require_admin, require_owner},
     },
 };
+use ::tools::required_env;
 use apalis_redis::RedisStorage;
 use api::submissions::submit;
 use app_state::AppState;
@@ -48,6 +49,7 @@ use axum::{
 };
 use axum_governor::{GovernorConfigBuilder, GovernorLayer, Quota, SmartIp, nz};
 use dashmap::DashMap;
+use ipnet::IpNet;
 use sqlx::postgres::PgPoolOptions;
 use std::{env, net::SocketAddr, sync::Arc};
 use tokio::{
@@ -80,8 +82,7 @@ async fn main() {
     let log_level = env::var("LOG_LEVEL").unwrap_or_else(|_| "info".to_string());
     tracing::info!(%log_level, "starting ada-judge API");
 
-    let postgres_url =
-        env::var("DATABASE_URL").expect("environment variable DATABASE_URL must be set");
+    let postgres_url = required_env("DATABASE_URL");
     let pg_pool = match PgPoolOptions::new()
         .max_connections(10)
         .connect(&postgres_url)
@@ -101,7 +102,7 @@ async fn main() {
 
     tracing::info!("connected to PostgreSQL");
 
-    let redis_url = env::var("REDIS_URL").expect("environment variable REDIS_URL must be set");
+    let redis_url = required_env("REDIS_URL");
     let redis_pool = match apalis_redis::connect(redis_url).await {
         Ok(redis_pool) => redis_pool,
         Err(error) => {
@@ -133,8 +134,17 @@ async fn main() {
         ])
         .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION]);
 
+    let proxy: Vec<IpNet> = std::env::var("TRUSTED_PROXIES")
+        .unwrap_or_default()
+        .split(',')
+        .filter(|s| !s.is_empty())
+        .filter_map(|s| s.trim().parse().ok())
+        .collect();
+
+    let smart = SmartIp::default().with_trusted_proxies(proxy);
+
     let governor_config = GovernorConfigBuilder::default()
-        .with_extractor(SmartIp::default())
+        .with_extractor(smart.clone())
         .expect_connect_info()
         .quota_default(Quota::requests_per_minute(nz!(40u32)))
         .finish()
@@ -151,7 +161,7 @@ async fn main() {
         .layer(GovernorLayer::new(governor_config));
 
     let governor_config = GovernorConfigBuilder::default()
-        .with_extractor(SmartIp::default())
+        .with_extractor(smart.clone())
         .expect_connect_info()
         .quota_default(Quota::requests_per_minute(nz!(40u32)))
         .finish()
@@ -170,7 +180,7 @@ async fn main() {
         .layer(GovernorLayer::new(governor_config));
 
     let governor_config = GovernorConfigBuilder::default()
-        .with_extractor(SmartIp::default())
+        .with_extractor(smart.clone())
         .expect_connect_info()
         .quota_default(Quota::requests_per_minute(nz!(40u32)))
         .finish()
@@ -193,7 +203,7 @@ async fn main() {
         .layer(GovernorLayer::new(governor_config));
 
     let governor_config = GovernorConfigBuilder::default()
-        .with_extractor(SmartIp::default())
+        .with_extractor(smart.clone())
         .expect_connect_info()
         .quota_default(Quota::requests_per_minute(nz!(40u32)))
         .finish()
@@ -245,7 +255,7 @@ async fn main() {
         .layer(GovernorLayer::new(governor_config));
 
     let governor_config = GovernorConfigBuilder::default()
-        .with_extractor(SmartIp::default())
+        .with_extractor(smart.clone())
         .expect_connect_info()
         .quota_default(Quota::requests_per_minute(nz!(5u32)))
         .finish()
@@ -262,7 +272,7 @@ async fn main() {
         .layer(GovernorLayer::new(governor_config));
 
     let governor_config = GovernorConfigBuilder::default()
-        .with_extractor(SmartIp::default())
+        .with_extractor(smart.clone())
         .expect_connect_info()
         .quota_default(Quota::requests_per_minute(nz!(40u32)))
         .finish()
@@ -289,7 +299,7 @@ async fn main() {
         .layer(GovernorLayer::new(governor_config));
 
     let governor_config = GovernorConfigBuilder::default()
-        .with_extractor(SmartIp::default())
+        .with_extractor(smart.clone())
         .expect_connect_info()
         .quota_default(Quota::requests_per_hour(nz!(5u32)))
         .finish()
@@ -300,7 +310,7 @@ async fn main() {
         .layer(GovernorLayer::new(governor_config));
 
     let governor_config = GovernorConfigBuilder::default()
-        .with_extractor(SmartIp::default())
+        .with_extractor(smart)
         .expect_connect_info()
         .quota_default(Quota::requests_per_minute(nz!(40u32)))
         .finish()

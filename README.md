@@ -50,6 +50,8 @@ CONCURRENCY=
 LOG_LEVEL=
 # Restart delay for testers
 WORKER_RESTART_DELAY_SECS=
+# Reverse proxys' ips' (optional, if you use reverse proxies, such as nginx or caddy)
+TRUSTED_PROXIES=
 # Database url (for dev)
 DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@127.0.0.1:1111/${POSTGRES_DB}
 ```

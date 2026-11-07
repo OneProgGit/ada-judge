@@ -12,17 +12,8 @@ use apalis_redis::RedisStorage;
 use sqlx::postgres::PgPoolOptions;
 use std::{env, process, time::Duration};
 use tester::test_submission;
+use tools::required_env;
 use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
-
-fn required_env(key: &str) -> String {
-    match env::var(key) {
-        Ok(value) => value,
-        Err(error) => {
-            tracing::error!(variable = key, %error, "required environment variable is missing");
-            process::exit(1);
-        }
-    }
-}
 
 fn concurrency_from_env() -> usize {
     const DEFAULT: usize = 1;

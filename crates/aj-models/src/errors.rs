@@ -64,7 +64,7 @@ pub enum InvalidProblem {
     OwnerId,
 
     #[error("checker compilation error")]
-    CheckerCompilationError,
+    CheckerCompilationError { error: String },
 }
 
 #[derive(Error, Debug, Serialize, Deserialize)]

@@ -25,7 +25,7 @@ impl<T> MapHttpExt<T> for Result<T, AdaJudgeError> {
                                 StatusCode::BAD_REQUEST
                             }
                             InvalidProblem::MissingConfig
-                            | InvalidProblem::CheckerCompilationError
+                            | InvalidProblem::CheckerCompilationError { error: _ }
                             | InvalidProblem::TomlError { message: _ } => StatusCode::BAD_REQUEST,
                             InvalidProblem::OwnerId => StatusCode::FORBIDDEN,
                         },

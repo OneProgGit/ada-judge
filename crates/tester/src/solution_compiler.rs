@@ -128,6 +128,7 @@ pub async fn compile_solution(
             tracing::error!(%error, "failed to run compilation sandbox");
             (TestingVerdict::CompilationError, String::new())
         })?;
+
     match compilation_result.status.code() {
         Some(0) => Ok(()),
         code => {

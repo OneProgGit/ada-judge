@@ -1,6 +1,7 @@
 use std::{
     env,
     path::{Path, PathBuf},
+    process::Stdio,
 };
 
 use aj_models::{
@@ -36,7 +37,7 @@ pub async fn compile_checker(
         .to_string_lossy()
         .to_string();
 
-    let mut compile_cmd = Command::new("docker")
+    let compilation_result = Command::new("docker")
         .args([
             "run",
             "--rm",
@@ -107,18 +108,35 @@ pub async fn compile_checker(
             Language::FreePascal => vec![compile_cmd, "-O2", &checker_source_path],
             Language::Unknown => unreachable!(),
         })
-        .spawn()
-        .map_err(|_| AdaJudgeError::InvalidProblem(InvalidProblem::CheckerCompilationError))?;
-    let compilation_result = compile_cmd
-        .wait()
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .output()
         .await
-        .map_err(|_| AdaJudgeError::InvalidProblem(InvalidProblem::CheckerCompilationError))?;
+        .map_err(|error| {
+            tracing::error!(%error, "failed to run checker compilation sandbox");
+            AdaJudgeError::InvalidProblem(InvalidProblem::CheckerCompilationError {
+                error: String::new(),
+            })
+        })?;
 
-    _ = compile_cmd.kill();
-    match compilation_result.code() {
+    match compilation_result.status.code() {
         Some(0) => Ok(()),
-        _ => Err(AdaJudgeError::InvalidProblem(
-            InvalidProblem::CheckerCompilationError,
-        )),
+        code => {
+            let compilation_log = format!(
+                "{}{}",
+                String::from_utf8_lossy(&compilation_result.stdout),
+                String::from_utf8_lossy(&compilation_result.stderr)
+            );
+            tracing::warn!(
+                ?code,
+                stderr = %compilation_log,
+                "checker compilation failed"
+            );
+            Err(AdaJudgeError::InvalidProblem(
+                InvalidProblem::CheckerCompilationError {
+                    error: compilation_log,
+                },
+            ))
+        }
     }
 }

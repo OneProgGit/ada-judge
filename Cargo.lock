@@ -57,7 +57,7 @@ dependencies = [
 
 [[package]]
 name = "aj-models"
-version = "1.0.0-beta1-dev1"
+version = "1.0.0-beta1-dev2"
 dependencies = [
  "chrono",
  "serde",

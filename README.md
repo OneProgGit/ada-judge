@@ -5,7 +5,7 @@
 <h1 align="center">ada-judge</h1>
 
 <p align="center">
-  A fast, flexible and extensible competitive programming judging system.
+  A powerful competitive programming contest management and judging system.
 </p>
 
 <p align="center">

@@ -52,6 +52,8 @@ LOG_LEVEL=
 WORKER_RESTART_DELAY_SECS=
 # Reverse proxys' ips' (optional, if you use reverse proxies, such as nginx or caddy)
 TRUSTED_PROXIES=
+# Maximum PostgreSQL listener reconnect time
+POSTGRES_MAX_BACKOFF=
 # Database url (for dev)
 DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@127.0.0.1:1111/${POSTGRES_DB}
 ```

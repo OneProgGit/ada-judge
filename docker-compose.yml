@@ -90,6 +90,8 @@ services:
       JWT_EXP_HOURS: ${JWT_EXP_HOURS}
       SANDBOX_IMAGE: ${SANDBOX_IMAGE}
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      POSTGRES_MAX_BACKOFF: ${POSTGRES_MAX_BACKOFF:-30}
     ports:
       - "4444:4444"
     volumes:

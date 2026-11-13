@@ -12,7 +12,6 @@ pub async fn listen_submissions_verdict_changed(state: AppState) -> Result<(), B
 
     loop {
         match listen_once(&state, &mut backoff).await {
-            Ok(()) => unreachable!("listener loop never returns Ok"),
             Err(e) => {
                 tracing::error!(%e, ?backoff, "listener failed, retrying");
             }
@@ -23,7 +22,7 @@ pub async fn listen_submissions_verdict_changed(state: AppState) -> Result<(), B
     }
 }
 
-async fn listen_once(state: &AppState, backoff: &mut Duration) -> Result<(), BoxDynError> {
+async fn listen_once(state: &AppState, backoff: &mut Duration) -> Result<!, BoxDynError> {
     let mut listener = PgListener::connect_with(&state.db).await?;
     listener.listen("submission_verdict_changed").await?;
 

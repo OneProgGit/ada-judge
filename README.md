@@ -1,11 +1,24 @@
-<img src="brand/ada-judge.png" alt="ada-judge logo" width=180px height=auto>
+<p align="center">
+  <img src="brand/ada-judge.png" alt="ada-judge logo" width="180">
+</p>
 
-# ada-judge
+<h1 align="center">ada-judge</h1>
 
-[![stars](https://img.shields.io/gitea/stars/oneprog/ada-judge?gitea_url=https://codeberg.org&style=for-the-badge&logo=codeberg)](https://codeberg.org/oneprog/ada-judge)
-[![release](https://img.shields.io/gitea/v/release/oneprog/ada-judge?gitea_url=https://codeberg.org&style=for-the-badge)](https://codeberg.org/oneprog/ada-judge/releases)
-[![pre-release](https://img.shields.io/gitea/v/release/oneprog/ada-judge?gitea_url=https://codeberg.org&style=for-the-badge&include_prereleases&label=pre-release)](https://codeberg.org/oneprog/ada-judge/releases)
-[![last commit](https://img.shields.io/gitea/last-commit/oneprog/ada-judge?gitea_url=https://codeberg.org&style=for-the-badge)](https://codeberg.org/oneprog/ada-judge/commits/branch/master)
+<p align="center">
+  <a href="https://codeberg.org/oneprog/ada-judge">
+    <img src="https://img.shields.io/gitea/stars/oneprog/ada-judge?gitea_url=https://codeberg.org&style=for-the-badge&logo=codeberg">
+  </a>
+  <a href="https://codeberg.org/oneprog/ada-judge/releases">
+    <img src="https://img.shields.io/gitea/v/release/oneprog/ada-judge?gitea_url=https://codeberg.org&style=for-the-badge">
+  </a>
+  <a href="https://codeberg.org/oneprog/ada-judge/releases">
+    <img src="https://img.shields.io/gitea/v/release/oneprog/ada-judge?gitea_url=https://codeberg.org&style=for-the-badge&include_prereleases&label=pre-release">
+  </a>
+  <a href="https://codeberg.org/oneprog/ada-judge/commits/branch/master">
+    <img src="https://img.shields.io/gitea/last-commit/oneprog/ada-judge?gitea_url=https://codeberg.org&style=for-the-badge">
+  </a>
+  <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge">
+</p>
 
 `ada-judge` is a fundamentally new competitive programming contests manager and solutions judger.
 

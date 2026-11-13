@@ -13,6 +13,7 @@
 - Built with 🦀 Rust: a blazingly fast and safe programming language
 - Easy: problems are configured with TOML using [cli](https://git.oneprog.org/aj-cli) and uploaded using [web interface](https://github.com/OneProgGit/aj-web)
 - Powerful: supports different problems' types, including interactive and run-twice, subgroups' merging and per-test scoring
+- Real-time: monitor contests, submissions, leaderboards & more
 - Permissive license: licensed under the MIT license
 
 # Getting started

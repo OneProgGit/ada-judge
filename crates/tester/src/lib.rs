@@ -255,6 +255,7 @@ async fn test_subgroup(
 
         if !ok {
             let test_result = TestResult {
+                test,
                 verdict: Verdict::Skipped,
                 score: if per_test_scoring { Some(0.) } else { None },
             };
@@ -285,6 +286,7 @@ async fn test_subgroup(
         subgroup_result.verdict = test_verdict.clone();
 
         let test_result = TestResult {
+            test,
             verdict: test_verdict,
             score: if subgroup_result.verdict == Verdict::Ok {
                 subgroup.score_per_test
@@ -405,17 +407,18 @@ pub async fn test_submission(
             subgroup_result.verdict = Verdict::Skipped;
 
             let per_test = subgroup.score_per_test.is_some();
-            for test_id in &subgroup.tests {
-                let test_id = *test_id;
+            for test in &subgroup.tests {
+                let test = *test;
                 database::submissions::create_test_result(
                     &pool,
                     submission_id,
-                    test_id,
+                    test,
                     if per_test { Some(0.) } else { None },
                 )
                 .await?;
 
                 let test_result = TestResult {
+                    test,
                     verdict: Verdict::Skipped,
                     score: if per_test { Some(0.) } else { None },
                 };
@@ -423,7 +426,7 @@ pub async fn test_submission(
                 database::submissions::update_test_testing_result(
                     &pool,
                     submission_id,
-                    test_id,
+                    test,
                     &test_result,
                 )
                 .await?;

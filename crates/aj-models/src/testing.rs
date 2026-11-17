@@ -57,6 +57,7 @@ pub struct SubgroupResult {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[cfg_attr(feature = "sqlx", derive(sqlx::FromRow))]
 pub struct TestResult {
+    pub test: i32,
     pub verdict: Verdict,
     pub score: Option<f64>,
 }

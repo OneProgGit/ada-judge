@@ -50,6 +50,7 @@ impl<T: Send> MapDbExt<T> for Result<T, TestingVerdict> {
                     submission_id,
                     test,
                     &TestResult {
+                        test,
                         verdict: Verdict::Fail,
                         score: None,
                     },
@@ -102,6 +103,7 @@ impl<T: Send> MapDbExt<T> for Result<T, (TestingVerdict, String)> {
                         submission_id,
                         test,
                         &TestResult {
+                            test,
                             verdict: Verdict::Fail,
                             score: None,
                         },
@@ -161,6 +163,7 @@ impl<T: Send> MapDbExt<T> for Result<T, AdaJudgeError> {
                     submission_id,
                     test,
                     &TestResult {
+                        test,
                         verdict: Verdict::Fail,
                         score: None,
                     },

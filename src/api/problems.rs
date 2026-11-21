@@ -136,12 +136,12 @@ async fn load_problem_config(
 
 fn validate_subgroups(config: &ProblemConfig) -> Result<(), AdaJudgeError> {
     for (i, subgroup) in config.subgroups.iter().enumerate() {
-        for x in &subgroup.depends_on {
+        for x in &subgroup.required {
             if *x >= i {
                 return Err(AdaJudgeError::InvalidProblem(
                     InvalidProblem::SubgroupConflict {
                         subgroup: i,
-                        depends_on: *x,
+                        required: *x,
                     },
                 ));
             }

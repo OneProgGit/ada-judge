@@ -23,9 +23,35 @@ pub struct ContestRequest {
     pub editorial_url_en: String,
     pub hidden: bool,
     pub upsolving_enabled: bool,
-    pub solutions_hidden: bool,
-    pub leaderboard_hidden: bool,
+    pub solutions_hidden: HideMode,
+    pub leaderboard_hidden: HideMode,
     pub co_authors: Vec<i64>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[cfg_attr(feature = "sqlx", derive(sqlx::Type))]
+#[cfg_attr(
+    feature = "sqlx",
+    sqlx(type_name = "hide_mode", rename_all = "snake_case")
+)]
+#[serde(rename_all = "snake_case")]
+pub enum HideMode {
+    NotHidden,
+    UntilContestFinished,
+    Always,
+}
+
+impl HideMode {
+    #[must_use]
+    pub fn hidden(&self, finishes_at: Option<DateTime<Utc>>) -> bool {
+        let now = Utc::now();
+
+        match self {
+            Self::NotHidden => false,
+            Self::UntilContestFinished => finishes_at.is_some_and(|finishes_at| now < finishes_at),
+            Self::Always => true,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -45,8 +71,8 @@ pub struct PublicContestConfig {
     pub editorial_url_en: String,
     pub hidden: bool,
     pub upsolving_enabled: bool,
-    pub solutions_hidden: bool,
-    pub leaderboard_hidden: bool,
+    pub solutions_hidden: HideMode,
+    pub leaderboard_hidden: HideMode,
     pub co_authors: Vec<i64>,
     pub created_at: DateTime<Utc>,
 }

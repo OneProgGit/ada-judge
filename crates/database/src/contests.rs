@@ -1,6 +1,7 @@
 use aj_models::{
     contests::{
-        ContestPost, ContestPostRequest, ContestRequest, LeaderboardRow, PublicContestConfig,
+        ContestPost, ContestPostRequest, ContestRequest, HideMode, LeaderboardRow,
+        PublicContestConfig,
     },
     errors::AdaJudgeError,
     problems::{ProblemQuestion, ProblemTestingType, ProblemType, PublicProblemConfig, Subgroup},
@@ -230,7 +231,7 @@ pub async fn get_problems(
                             'tests', v.tests,
                             'score', v.score,
                             'score_per_test', v.score_per_test,
-                            'depends_on', v.depends_on
+                            'required', v.required
                         ) order by v.subgroup_index
                     ) filter (where v.problem_id is not null),
                     '[]'
@@ -277,8 +278,8 @@ pub async fn get_contests(
                     c.finishes_at as "finishes_at?",
                     c.hidden,
                     c.upsolving_enabled,
-                    c.solutions_hidden,
-                    c.leaderboard_hidden,
+                    c.solutions_hidden as "solutions_hidden!: HideMode",
+                    c.leaderboard_hidden as "leaderboard_hidden!: HideMode",
                     c.created_at,
                     coalesce(
                         array_agg(co.user_id) filter (where co.user_id is not null),
@@ -312,8 +313,8 @@ pub async fn get_contests(
                     c.finishes_at as "finishes_at?",
                     c.hidden,
                     c.upsolving_enabled,
-                    c.solutions_hidden,
-                    c.leaderboard_hidden,
+                    c.solutions_hidden as "solutions_hidden!: HideMode",
+                    c.leaderboard_hidden as "leaderboard_hidden!: HideMode",
                     c.created_at,
                     coalesce(
                         array_agg(co.user_id) filter (where co.user_id is not null),
@@ -354,8 +355,8 @@ pub async fn get_contests(
                     c.finishes_at as "finishes_at?",
                     c.hidden,
                     c.upsolving_enabled,
-                    c.solutions_hidden,
-                    c.leaderboard_hidden,
+                    c.solutions_hidden as "solutions_hidden!: HideMode",
+                    c.leaderboard_hidden as "leaderboard_hidden!: HideMode",
                     c.created_at,
                     coalesce(
                         array_agg(co.user_id) filter (where co.user_id is not null),
@@ -399,8 +400,8 @@ pub async fn get_contest(
                 c.finishes_at as "finishes_at?",
                 c.hidden,
                 c.upsolving_enabled,
-                c.solutions_hidden,
-                c.leaderboard_hidden,
+                c.solutions_hidden as "solutions_hidden!: HideMode",
+                c.leaderboard_hidden as "leaderboard_hidden!: HideMode",
                 c.created_at,
                 coalesce(
                     array_agg(co.user_id) filter (where co.user_id is not null),
@@ -443,8 +444,8 @@ pub async fn create_contest(
             &contest.editorial_url_en,
             contest.hidden,
             contest.upsolving_enabled,
-            contest.solutions_hidden,
-            contest.leaderboard_hidden,
+            contest.solutions_hidden.clone() as HideMode,
+            contest.leaderboard_hidden.clone() as HideMode,
         )
         .fetch_one(&mut *tx)
         .await
@@ -487,8 +488,8 @@ pub async fn update_contest(
                         &contest.editorial_url_en,
                         contest.hidden,
                         contest.upsolving_enabled,
-                        contest.solutions_hidden,
-                        contest.leaderboard_hidden,
+                        contest.solutions_hidden.clone() as HideMode,
+                        contest.leaderboard_hidden.clone() as HideMode,
                         contest_id
             )
             .execute(&mut *tx)

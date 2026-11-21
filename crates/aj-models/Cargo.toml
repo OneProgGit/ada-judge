@@ -1,6 +1,6 @@
 [package]
 name = "aj-models"
-version = "1.0.0-beta1-dev3"
+version = "1.0.0-beta1-dev4"
 description = "Public data models for ada-judge frontends"
 license = "MIT"
 edition = "2024"

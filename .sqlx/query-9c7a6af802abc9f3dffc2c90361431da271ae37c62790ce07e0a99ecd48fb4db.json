@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select\n                    c.id,\n                    c.owner_id as \"owner_id?\",\n                    users.login as \"owner_login?\",\n                    c.name_ru as \"name_ru!\",\n                    c.name_en as \"name_en!\",\n                    c.statements_url_ru as \"statements_url_ru!\",\n                    c.editorial_url_ru as \"editorial_url_ru!\",\n                    c.statements_url_en as \"statements_url_en!\",\n                    c.editorial_url_en as \"editorial_url_en!\",\n                    c.starts_at as \"starts_at?\",\n                    c.finishes_at as \"finishes_at?\",\n                    c.hidden,\n                    c.upsolving_enabled,\n                    c.solutions_hidden,\n                    c.leaderboard_hidden,\n                    c.created_at,\n                    coalesce(\n                        array_agg(co.user_id) filter (where co.user_id is not null),\n                        '{}'\n                    ) as \"co_authors!\" from contests c\n                    left join contests_co_authors co on co.contest_id = c.id\n                    left join users on users.id = c.owner_id\n                    where not c.hidden or c.owner_id = $1\n                    or exists(\n                        select 1 from contests_co_authors\n                        where contest_id = c.id\n                            and user_id = $1\n                    )\n                    group by c.id, users.login\n                    order by c.id desc",
+  "query": "select\n                c.id,\n                c.owner_id as \"owner_id?\",\n                users.login as \"owner_login?\",\n                c.name_ru as \"name_ru!\",\n                c.name_en as \"name_en!\",\n                c.statements_url_ru as \"statements_url_ru!\",\n                c.editorial_url_ru as \"editorial_url_ru!\",\n                c.statements_url_en as \"statements_url_en!\",\n                c.editorial_url_en as \"editorial_url_en!\",\n                c.starts_at as \"starts_at?\",\n                c.finishes_at as \"finishes_at?\",\n                c.hidden,\n                c.upsolving_enabled,\n                c.solutions_hidden as \"solutions_hidden!: HideMode\",\n                c.leaderboard_hidden as \"leaderboard_hidden!: HideMode\",\n                c.created_at,\n                coalesce(\n                    array_agg(co.user_id) filter (where co.user_id is not null),\n                    '{}'\n                ) as \"co_authors!\" from contests c\n                left join contests_co_authors co on co.contest_id = c.id\n                left join users on users.id = c.owner_id\n                where c.id = $1\n                group by c.id, users.login",
   "describe": {
     "columns": [
       {
@@ -148,8 +148,19 @@
       },
       {
         "ordinal": 13,
-        "name": "solutions_hidden",
-        "type_info": "Bool",
+        "name": "solutions_hidden!: HideMode",
+        "type_info": {
+          "Custom": {
+            "name": "hide_mode",
+            "kind": {
+              "Enum": [
+                "not_hidden",
+                "until_contest_finished",
+                "always"
+              ]
+            }
+          }
+        },
         "origin": {
           "Table": {
             "table": "contests",
@@ -159,8 +170,19 @@
       },
       {
         "ordinal": 14,
-        "name": "leaderboard_hidden",
-        "type_info": "Bool",
+        "name": "leaderboard_hidden!: HideMode",
+        "type_info": {
+          "Custom": {
+            "name": "hide_mode",
+            "kind": {
+              "Enum": [
+                "not_hidden",
+                "until_contest_finished",
+                "always"
+              ]
+            }
+          }
+        },
         "origin": {
           "Table": {
             "table": "contests",
@@ -211,5 +233,5 @@
       null
     ]
   },
-  "hash": "18de35e3f66e894895bce1c4602fa49ffcbdf9b2621758eedfaeb929926a8efd"
+  "hash": "9c7a6af802abc9f3dffc2c90361431da271ae37c62790ce07e0a99ecd48fb4db"
 }

@@ -12,7 +12,6 @@ models.workspace = true
 tools.workspace = true
 database.workspace = true
 apalis-redis.workspace = true
-apalis.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 chrono.workspace = true

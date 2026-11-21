@@ -12,10 +12,10 @@ tests_path = "tests"
 type = "sample"
 tests = [0]
 score = 0
-depends_on = []
+required = []
 
 [[subgroups]]
 type = "main"
 tests = [1, 2]
 score_per_test = 50
-depends_on = [0]
+required = [0]

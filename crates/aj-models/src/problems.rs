@@ -72,14 +72,14 @@ pub struct Subgroup {
     pub tests: Vec<i32>,
     pub score: Option<f64>,
     pub score_per_test: Option<f64>,
-    pub depends_on: Vec<usize>,
+    pub required: Vec<usize>,
 }
 
 impl Subgroup {
     #[must_use]
     pub fn should_skip(&self, subgroups_results: &[SubgroupResult]) -> bool {
         !self
-            .depends_on
+            .required
             .iter()
             .all(|i| subgroups_results[*i].verdict == Verdict::Ok)
     }

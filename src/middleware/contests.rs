@@ -51,7 +51,7 @@ pub async fn ensure_contest_finished_common(
         || contest.hidden)
         && !is_allowed(user_id, contest.owner_id, &admin_level)
         && contest.co_authors.binary_search(&user_id).is_err()
-        && contest.leaderboard_hidden
+        && contest.leaderboard_hidden.hidden(contest.finishes_at)
     {
         Err(StatusCode::FORBIDDEN.into_response())
     } else {

@@ -15,8 +15,30 @@
         "Text",
         "Bool",
         "Bool",
-        "Bool",
-        "Bool",
+        {
+          "Custom": {
+            "name": "hide_mode",
+            "kind": {
+              "Enum": [
+                "not_hidden",
+                "until_contest_finished",
+                "always"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "hide_mode",
+            "kind": {
+              "Enum": [
+                "not_hidden",
+                "until_contest_finished",
+                "always"
+              ]
+            }
+          }
+        },
         "Int8"
       ]
     },

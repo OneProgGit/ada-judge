@@ -101,7 +101,7 @@ pub async fn download_submission(
         .map_http()?;
 
     if (!is_allowed(auth.id, Some(submission.user_id), &auth.admin_level)
-        || contest.solutions_hidden)
+        || contest.solutions_hidden.hidden(contest.finishes_at))
         && !is_allowed(auth.id, problem.owner_id, &auth.admin_level)
         && !is_allowed(auth.id, contest.owner_id, &auth.admin_level)
         && contest.co_authors.binary_search(&auth.id).is_err()

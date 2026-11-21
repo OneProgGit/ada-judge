@@ -19,7 +19,7 @@ impl<T> MapHttpExt<T> for Result<T, AdaJudgeError> {
                         AdaJudgeError::InvalidProblem(kind) => match kind {
                             InvalidProblem::SubgroupConflict {
                                 subgroup: _,
-                                depends_on: _,
+                                required: _,
                             } => StatusCode::CONFLICT,
                             InvalidProblem::InvalidSubgroupScoring { subgroup: _ } => {
                                 StatusCode::BAD_REQUEST

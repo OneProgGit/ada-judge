@@ -38,7 +38,7 @@ pub async fn get_problem(
                             'tests', v.tests,
                             'score', v.score,
                             'score_per_test', v.score_per_test,
-                            'depends_on', v.depends_on
+                            'required', v.required
                         ) order by v.subgroup_index
                     ) filter (where v.problem_id is not null),
                     '[]'
@@ -91,7 +91,7 @@ pub async fn get_problems(
                                 'tests', v.tests,
                                 'score', v.score,
                                 'score_per_test', v.score_per_test,
-                                'depends_on', v.depends_on
+                                'required', v.required
                             ) order by v.subgroup_index
                         ) filter (where v.problem_id is not null),
                         '[]'
@@ -133,7 +133,7 @@ pub async fn get_problems(
                                 'tests', v.tests,
                                 'score', v.score,
                                 'score_per_test', v.score_per_test,
-                                'depends_on', v.depends_on
+                                'required', v.required
                             ) order by v.subgroup_index
                         ) filter (where v.problem_id is not null),
                         '[]'
@@ -194,14 +194,14 @@ pub async fn create_problem(
         if let Some(score) = subgroup.score {
             sqlx::query!(
                 r#"insert into problems_subgroups (problem_id, subgroup_index,
-                type, tests, score, depends_on) values ($1, $2, $3, $4, $5, $6)"#,
+                type, tests, score, required) values ($1, $2, $3, $4, $5, $6)"#,
                 problem_id,
                 i as i64,
                 subgroup.r#type.clone() as SubgroupType,
                 &subgroup.tests,
                 score,
                 &subgroup
-                    .depends_on
+                    .required
                     .iter()
                     .map(|x| *x as i32)
                     .collect::<Vec<i32>>(),
@@ -212,14 +212,14 @@ pub async fn create_problem(
         } else if let Some(score_per_test) = subgroup.score_per_test {
             sqlx::query!(
                 r#"insert into problems_subgroups (problem_id, subgroup_index,
-                type, tests, score_per_test, depends_on) values ($1, $2, $3, $4, $5, $6)"#,
+                type, tests, score_per_test, required) values ($1, $2, $3, $4, $5, $6)"#,
                 problem_id,
                 i as i64,
                 subgroup.r#type.clone() as SubgroupType,
                 &subgroup.tests,
                 score_per_test,
                 &subgroup
-                    .depends_on
+                    .required
                     .iter()
                     .map(|x| *x as i32)
                     .collect::<Vec<i32>>(),
@@ -284,14 +284,14 @@ pub async fn update_problem(
         if let Some(score) = subgroup.score {
             sqlx::query!(
                 r#"insert into problems_subgroups (problem_id, subgroup_index,
-                type, tests, score, depends_on) values ($1, $2, $3, $4, $5, $6)"#,
+                type, tests, score, required) values ($1, $2, $3, $4, $5, $6)"#,
                 problem_id,
                 i as i64,
                 subgroup.r#type.clone() as SubgroupType,
                 &subgroup.tests,
                 score,
                 &subgroup
-                    .depends_on
+                    .required
                     .iter()
                     .map(|x| *x as i32)
                     .collect::<Vec<i32>>(),
@@ -302,14 +302,14 @@ pub async fn update_problem(
         } else if let Some(score_per_test) = subgroup.score_per_test {
             sqlx::query!(
                 r#"insert into problems_subgroups (problem_id, subgroup_index,
-                type, tests, score_per_test, depends_on) values ($1, $2, $3, $4, $5, $6)"#,
+                type, tests, score_per_test, required) values ($1, $2, $3, $4, $5, $6)"#,
                 problem_id,
                 i as i64,
                 subgroup.r#type.clone() as SubgroupType,
                 &subgroup.tests,
                 score_per_test,
                 &subgroup
-                    .depends_on
+                    .required
                     .iter()
                     .map(|x| *x as i32)
                     .collect::<Vec<i32>>(),

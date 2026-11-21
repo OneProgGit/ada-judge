@@ -7,7 +7,6 @@ name = "ada-judge"
 version = "1.0.0-beta1"
 dependencies = [
  "aj-models",
- "apalis",
  "apalis-core",
  "apalis-redis",
  "argon2",
@@ -57,7 +56,7 @@ dependencies = [
 
 [[package]]
 name = "aj-models"
-version = "1.0.0-beta1-dev3"
+version = "1.0.0-beta1-dev4"
 dependencies = [
  "chrono",
  "serde",

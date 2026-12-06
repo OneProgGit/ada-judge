@@ -14,7 +14,7 @@ pub async fn is_contest_active(
     user_id: i64,
     contest_id: i64,
     problem_id: i64,
-    admin_level: AdminLevel,
+    admin_level: &AdminLevel,
 ) -> bool {
     let Ok(contest) = database::contests::get_contest(pool, contest_id).await else {
         return false;
@@ -31,8 +31,43 @@ pub async fn is_contest_active(
             .is_some_and(|finishes_at| now < finishes_at)
             || contest.upsolving_enabled)
         && !contest.hidden)
-        || is_allowed(user_id, problem.owner_id, &admin_level)
-        || is_allowed(user_id, contest.owner_id, &admin_level)
+        || is_allowed(user_id, problem.owner_id, admin_level)
+        || is_allowed(user_id, contest.owner_id, admin_level)
+        || contest.co_authors.binary_search(&user_id).is_ok()
+}
+
+pub async fn has_contest_started(
+    pool: &PgPool,
+    user_id: i64,
+    contest_id: i64,
+    admin_level: &AdminLevel,
+) -> bool {
+    let Ok(contest) = database::contests::get_contest(pool, contest_id).await else {
+        return false;
+    };
+
+    let now = Utc::now();
+    (contest.starts_at.is_some_and(|starts_at| now >= starts_at) && !contest.hidden)
+        || is_allowed(user_id, contest.owner_id, admin_level)
+        || contest.co_authors.binary_search(&user_id).is_ok()
+}
+
+pub async fn has_contest_finished(
+    pool: &PgPool,
+    user_id: i64,
+    contest_id: i64,
+    admin_level: &AdminLevel,
+) -> bool {
+    let Ok(contest) = database::contests::get_contest(pool, contest_id).await else {
+        return false;
+    };
+
+    let now = Utc::now();
+    (contest
+        .finishes_at
+        .is_some_and(|finishes_at| now >= finishes_at)
+        && !contest.hidden)
+        || is_allowed(user_id, contest.owner_id, admin_level)
         || contest.co_authors.binary_search(&user_id).is_ok()
 }
 

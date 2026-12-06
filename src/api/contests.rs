@@ -7,13 +7,13 @@ use crate::{
     api::ApiError,
     app_state::AppState,
     crypt::verify_password,
-    middleware::{auth::Auth, contests::ensure_contest_started_common},
-    tools::is_allowed,
+    middleware::auth::Auth,
+    tools::{has_contest_finished, has_contest_started, is_allowed},
 };
 use aj_models::{
     DeletionRequest,
     contests::{
-        ContestPost, ContestPostRequest, ContestRequest, ContestsEvent, LeaderboardRow,
+        ContestPost, ContestPostRequest, ContestRequest, ContestsEvent, HideMode, LeaderboardRow,
         PublicContestConfig,
     },
     errors::{AdaJudgeError, Contest, Deletion},
@@ -102,8 +102,20 @@ async fn handle_contests_socket(socket: WebSocket, state: AppState, contest_id: 
 
 pub async fn get_contest_leaderboard(
     State(state): State<AppState>,
+    Auth(auth): Auth,
     Path(contest_id): Path<i64>,
 ) -> Result<Json<Vec<LeaderboardRow>>, ApiError> {
+    let contest = database::contests::get_contest(&state.db, contest_id)
+        .await
+        .map_http()?;
+    if (contest.leaderboard_hidden == HideMode::Always
+        || (contest.leaderboard_hidden == HideMode::UntilContestFinished
+            && !has_contest_finished(&state.db, auth.id, contest_id, &auth.admin_level).await))
+        && !is_allowed(auth.id, contest.owner_id, &auth.admin_level)
+        && contest.co_authors.binary_search(&auth.id).is_err()
+    {
+        return Err(AdaJudgeError::Forbidden).map_http()?;
+    }
     Ok(Json(
         database::contests::get_leaderboard(&state.db, contest_id, false)
             .await
@@ -113,8 +125,20 @@ pub async fn get_contest_leaderboard(
 
 pub async fn get_contest_leaderboard_include_unofficial(
     State(state): State<AppState>,
+    Auth(auth): Auth,
     Path(contest_id): Path<i64>,
 ) -> Result<Json<Vec<LeaderboardRow>>, ApiError> {
+    let contest = database::contests::get_contest(&state.db, contest_id)
+        .await
+        .map_http()?;
+    if (contest.leaderboard_hidden == HideMode::Always
+        || (contest.leaderboard_hidden == HideMode::UntilContestFinished
+            && !has_contest_finished(&state.db, auth.id, contest_id, &auth.admin_level).await))
+        && !is_allowed(auth.id, contest.owner_id, &auth.admin_level)
+        && contest.co_authors.binary_search(&auth.id).is_err()
+    {
+        return Err(AdaJudgeError::Forbidden).map_http()?;
+    }
     Ok(Json(
         database::contests::get_leaderboard(&state.db, contest_id, true)
             .await
@@ -462,10 +486,7 @@ pub async fn get_contest_post_by_id(
         .await
         .map_http()?;
 
-    if ensure_contest_started_common(&state.db, auth.id, post.contest_id, auth.admin_level)
-        .await
-        .is_err()
-    {
+    if !has_contest_started(&state.db, auth.id, post.contest_id, &auth.admin_level).await {
         return Err(AdaJudgeError::Forbidden).map_http()?;
     }
 
@@ -481,10 +502,7 @@ pub async fn get_contest_posts(
     Auth(auth): Auth,
     Path(contest_id): Path<i64>,
 ) -> Result<Json<Vec<ContestPost>>, ApiError> {
-    if ensure_contest_started_common(&state.db, auth.id, contest_id, auth.admin_level)
-        .await
-        .is_err()
-    {
+    if !has_contest_started(&state.db, auth.id, contest_id, &auth.admin_level).await {
         return Err(AdaJudgeError::Forbidden).map_http()?;
     }
 
@@ -521,10 +539,7 @@ pub async fn get_my_contest_problems_questions(
     Auth(auth): Auth,
     Path(contest_id): Path<i64>,
 ) -> Result<Json<Vec<ProblemQuestion>>, ApiError> {
-    if ensure_contest_started_common(&state.db, auth.id, contest_id, auth.admin_level)
-        .await
-        .is_err()
-    {
+    if !has_contest_started(&state.db, auth.id, contest_id, &auth.admin_level).await {
         return Err(AdaJudgeError::Forbidden).map_http()?;
     }
 

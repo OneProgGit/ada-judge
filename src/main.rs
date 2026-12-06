@@ -33,7 +33,7 @@ use crate::{
     database_listener::listen_submissions_verdict_changed,
     middleware::{
         auth::Auth,
-        contests::{ensure_contest_finished, ensure_contest_started_1, ensure_contest_started_2},
+        contests::{ensure_contest_started_1, ensure_contest_started_2},
         rights::{require_admin, require_owner},
     },
 };
@@ -195,10 +195,6 @@ async fn main() {
             "/contests/{contest_id}/leaderboard/all",
             get(get_contest_leaderboard_include_unofficial),
         )
-        .layer(axum::middleware::from_fn_with_state(
-            state.clone(),
-            ensure_contest_finished,
-        ))
         .layer(DefaultBodyLimit::max(5 * 1024 * 1024))
         .layer(GovernorLayer::new(governor_config));
 

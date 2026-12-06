@@ -179,7 +179,15 @@ pub async fn submit(
         return Err(AdaJudgeError::BadRequest).map_http()?;
     };
 
-    if !is_contest_active(&state.db, auth.id, contest_id, problem_id, auth.admin_level).await {
+    if !is_contest_active(
+        &state.db,
+        auth.id,
+        contest_id,
+        problem_id,
+        &auth.admin_level,
+    )
+    .await
+    {
         return Err(AdaJudgeError::Forbidden).map_http()?;
     }
     tracing::info!(

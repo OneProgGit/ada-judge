@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select\n                c.id,\n                c.problem_id as \"problem_id!\",\n                c.user_id as \"user_id!\",\n                users.login as user_login,\n                c.language as \"language!: Language\",\n                c.verdict as \"verdict!: TestingVerdict\",\n                c.score,\n                c.compilation_log,\n                c.created_at,\n                coalesce(s.subgroups_results, '[]') as \"subgroups_results!: Json<Vec<SubgroupResult>>\",\n                coalesce(t.tests_results, '[]') as \"tests_results!: Json<Vec<TestResult>>\"\n            from submissions c\n            left join lateral (\n                select json_agg(\n                    json_build_object(\n                        'verdict', verdict,\n                        'test', test,\n                        'score', score\n                    ) order by subgroup_index\n                ) as subgroups_results\n                from submissions_subgroups_results\n                where submission_id = c.id\n            ) s on true\n            left join lateral (\n                select json_agg(\n                    json_build_object(\n                        'verdict', verdict,\n                        'score', score\n                    ) order by test\n                ) as tests_results\n                from submissions_tests_results\n                where submission_id = c.id\n            ) t on true\n            join users on users.id = c.user_id\n                join problems p on p.id = c.problem_id\n            where c.problem_id = $1 and c.user_id = $2 order by c.id desc",
+  "query": "select\n                c.id,\n                c.problem_id as \"problem_id!\",\n                c.user_id as \"user_id!\",\n                users.login as user_login,\n                c.language as \"language!: Language\",\n                c.verdict as \"verdict!: TestingVerdict\",\n                c.score,\n                c.compilation_log,\n                c.created_at,\n                coalesce(s.subgroups_results, '[]') as \"subgroups_results!: Json<Vec<SubgroupResult>>\",\n                coalesce(t.tests_results, '[]') as \"tests_results!: Json<Vec<TestResult>>\"\n            from submissions c\n            left join lateral (\n                select json_agg(\n                    json_build_object(\n                        'verdict', verdict,\n                        'test', test,\n                        'score', score\n                    ) order by subgroup_index\n                ) as subgroups_results\n                from submissions_subgroups_results\n                where submission_id = c.id\n            ) s on true\n            left join lateral (\n                select json_agg(\n                    json_build_object(\n                        'test', test,\n                        'verdict', verdict,\n                        'score', score\n                    ) order by test\n                ) as tests_results\n                from submissions_tests_results\n                where submission_id = c.id\n            ) t on true\n            join users on users.id = c.user_id\n            where c.id = $1",
   "describe": {
     "columns": [
       {
@@ -147,7 +147,6 @@
     ],
     "parameters": {
       "Left": [
-        "Int8",
         "Int8"
       ]
     },
@@ -165,5 +164,5 @@
       null
     ]
   },
-  "hash": "f98536850dbe7bc980335fcfcd65e8465068e05adfb718744a500a82d57d818e"
+  "hash": "a782c724c3f99759c363d211c0a0199afc49794e3fb1d423578d484a2ce51a59"
 }

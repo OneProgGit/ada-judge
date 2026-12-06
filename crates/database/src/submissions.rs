@@ -176,6 +176,7 @@ pub async fn get_submission(
             left join lateral (
                 select json_agg(
                     json_build_object(
+                        'test', test,
                         'verdict', verdict,
                         'score', score
                     ) order by test
@@ -231,6 +232,7 @@ pub async fn get_problem_submissions(
                 left join lateral (
                     select json_agg(
                         json_build_object(
+                            'test', test,
                             'verdict', verdict,
                             'score', score
                         ) order by test
@@ -277,6 +279,7 @@ pub async fn get_problem_submissions(
             left join lateral (
                 select json_agg(
                     json_build_object(
+                        'test', test,
                         'verdict', verdict,
                         'score', score
                     ) order by test
@@ -336,6 +339,7 @@ pub async fn get_user_submissions(
             left join lateral (
                 select json_agg(
                     json_build_object(
+                        'test', test,
                         'verdict', verdict,
                         'score', score
                     ) order by test
@@ -393,6 +397,7 @@ pub async fn get_contest_submissions(
             left join lateral (
                 select json_agg(
                     json_build_object(
+                        'test', test,
                         'verdict', verdict,
                         'score', score
                     ) order by test

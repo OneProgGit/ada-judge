@@ -1,5 +1,5 @@
 use aj_models::users::{AdminLevel, PrivateUserData, PublicUserData};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize, Serialize, Clone, Debug, sqlx::FromRow)]
@@ -8,7 +8,7 @@ pub struct DatabaseUser {
     pub login: String,
     pub password_hash: String,
     pub admin_level: AdminLevel,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 impl From<DatabaseUser> for PublicUserData {

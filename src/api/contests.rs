@@ -28,9 +28,9 @@ use axum::{
     },
     response::Response,
 };
-use chrono::Utc;
 use database::contests::GetContestsScope;
 use futures_util::{SinkExt, StreamExt};
+use jiff::Timestamp;
 use tokio::{fs, sync::broadcast};
 use tools::map::MapHttpExt;
 
@@ -185,7 +185,7 @@ pub async fn get_contest_by_id(
         return Err(AdaJudgeError::Forbidden).map_http()?;
     }
 
-    let now = Utc::now();
+    let now = Timestamp::now();
 
     if let Some(starts_at) = contest.starts_at
         && now < starts_at
@@ -216,7 +216,7 @@ pub async fn get_contests(
     } else {
         GetContestsScope::NotHidden(auth.id)
     };
-    let now = Utc::now();
+    let now = Timestamp::now();
     Ok(Json(
         database::contests::get_contests(&state.db, scope)
             .await

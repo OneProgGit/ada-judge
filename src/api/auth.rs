@@ -7,7 +7,7 @@ use aj_models::DeletionRequest;
 use aj_models::errors::{AdaJudgeError, AuthError, Deletion};
 use aj_models::users::{AdminLevel, LoginRequest, RegisterRequest, UsersEvent};
 use axum::{Json, extract::State};
-use chrono::{Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use models::users::JwtClaims;
 use std::env;
 use std::path::PathBuf;
@@ -61,7 +61,7 @@ pub async fn login(
     };
     let claims = JwtClaims {
         id: expected_user.id,
-        exp: (Utc::now() + Duration::hours(jwt_exp_hours)).timestamp() as usize,
+        exp: (Timestamp::now() + SignedDuration::from_hours(jwt_exp_hours)).as_second() as usize,
     };
     let secret = env::var("JWT_SECRET")
         .map_err(|_| AdaJudgeError::Internal)

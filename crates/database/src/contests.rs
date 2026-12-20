@@ -7,8 +7,53 @@ use aj_models::{
     problems::{ProblemQuestion, ProblemTestingType, ProblemType, PublicProblemConfig, Subgroup},
     testing::Language,
 };
+use jiff_sqlx::Timestamp as SqlxTimestamp;
 use models::problems::DatabaseProblemConfig;
 use sqlx::{PgPool, types::Json};
+
+struct DatabaseContest {
+    id: i64,
+    owner_id: Option<i64>,
+    owner_login: Option<String>,
+    name_ru: String,
+    name_en: String,
+    starts_at: Option<SqlxTimestamp>,
+    finishes_at: Option<SqlxTimestamp>,
+    statements_url_ru: String,
+    statements_url_en: String,
+    editorial_url_ru: String,
+    editorial_url_en: String,
+    hidden: bool,
+    upsolving_enabled: bool,
+    solutions_hidden: HideMode,
+    leaderboard_hidden: HideMode,
+    co_authors: Vec<i64>,
+    created_at: SqlxTimestamp,
+}
+
+impl From<DatabaseContest> for PublicContestConfig {
+    fn from(value: DatabaseContest) -> Self {
+        Self {
+            id: value.id,
+            owner_id: value.owner_id,
+            owner_login: value.owner_login,
+            name_ru: value.name_ru,
+            name_en: value.name_en,
+            starts_at: value.starts_at.map(Into::into),
+            finishes_at: value.finishes_at.map(Into::into),
+            statements_url_ru: value.statements_url_ru,
+            statements_url_en: value.statements_url_en,
+            editorial_url_ru: value.editorial_url_ru,
+            editorial_url_en: value.editorial_url_en,
+            hidden: value.hidden,
+            upsolving_enabled: value.upsolving_enabled,
+            solutions_hidden: value.solutions_hidden,
+            leaderboard_hidden: value.leaderboard_hidden,
+            co_authors: value.co_authors,
+            created_at: value.created_at.into(),
+        }
+    }
+}
 
 pub enum GetContestsScope {
     User(i64),
@@ -263,7 +308,7 @@ pub async fn get_contests(
 ) -> Result<Vec<PublicContestConfig>, AdaJudgeError> {
     let contests = match scope {
         GetContestsScope::All => sqlx::query_as!(
-            PublicContestConfig,
+            DatabaseContest,
             r#"select
                     c.id,
                     c.owner_id as "owner_id?",
@@ -298,7 +343,7 @@ pub async fn get_contests(
         })?,
 
         GetContestsScope::NotHidden(user_id) => sqlx::query_as!(
-            PublicContestConfig,
+            DatabaseContest,
             r#"select
                     c.id,
                     c.owner_id as "owner_id?",
@@ -340,7 +385,7 @@ pub async fn get_contests(
         })?,
 
         GetContestsScope::User(user_id) => sqlx::query_as!(
-            PublicContestConfig,
+            DatabaseContest,
             r#"select
                     c.id,
                     c.owner_id as "owner_id?",
@@ -377,7 +422,7 @@ pub async fn get_contests(
         })?,
     };
 
-    Ok(contests)
+    Ok(contests.into_iter().map(Into::into).collect())
 }
 
 pub async fn get_contest(
@@ -385,7 +430,7 @@ pub async fn get_contest(
     contest_id: i64,
 ) -> Result<PublicContestConfig, AdaJudgeError> {
     sqlx::query_as!(
-        PublicContestConfig,
+        DatabaseContest,
         r#"select
                 c.id,
                 c.owner_id as "owner_id?",
@@ -419,6 +464,7 @@ pub async fn get_contest(
         sqlx::Error::RowNotFound => AdaJudgeError::NotFound,
         _ => AdaJudgeError::Internal,
     })
+    .map(Into::into)
 }
 
 pub async fn create_contest(
@@ -436,8 +482,8 @@ pub async fn create_contest(
             user_id,
             &contest.name_ru,
             &contest.name_en,
-            contest.starts_at,
-            contest.finishes_at,
+            contest.starts_at.map(SqlxTimestamp::from),
+            contest.finishes_at.map(SqlxTimestamp::from),
             &contest.statements_url_ru,
             &contest.editorial_url_ru,
             &contest.statements_url_en,
@@ -480,8 +526,8 @@ pub async fn update_contest(
                     solutions_hidden = $11, leaderboard_hidden = $12 where id = $13"#,
                         &contest.name_ru,
                         &contest.name_en,
-                        contest.starts_at,
-                        contest.finishes_at,
+                        contest.starts_at.map(SqlxTimestamp::from),
+                        contest.finishes_at.map(SqlxTimestamp::from),
                         &contest.statements_url_ru,
                         &contest.editorial_url_ru,
                         &contest.statements_url_en,

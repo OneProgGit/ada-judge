@@ -10,3 +10,4 @@ tools.workspace = true
 aj-models.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+jiff-sqlx.workspace = true

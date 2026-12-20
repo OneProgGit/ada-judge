@@ -3,7 +3,7 @@ use aj_models::{
     testing::{Language, SubgroupResult, Submission, TestResult},
     verdicts::TestingVerdict,
 };
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use sqlx::{prelude::FromRow, types::Json};
 use std::path::{Path, PathBuf};
@@ -29,7 +29,7 @@ pub struct DatabaseSubmission {
     pub subgroups_results: Json<Vec<SubgroupResult>>,
     pub tests_results: Json<Vec<TestResult>>,
     pub compilation_log: String,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 impl From<DatabaseSubmission> for Submission {

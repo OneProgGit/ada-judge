@@ -2,7 +2,7 @@ use aj_models::{
     problems::{ProblemConfig, ProblemTestingType, ProblemType, PublicProblemConfig, Subgroup},
     testing::Language,
 };
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use sqlx::types::Json;
 
@@ -23,7 +23,7 @@ pub struct DatabaseProblemConfig {
     pub checker_lang: Language,
     pub tests_path: String,
     pub subgroups: Json<Vec<Subgroup>>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 impl From<DatabaseProblemConfig> for PublicProblemConfig {

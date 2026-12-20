@@ -2,7 +2,7 @@ use crate::{
     testing::{Language, SubgroupResult},
     verdicts::Verdict,
 };
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize, Serialize, Clone, Debug)]
@@ -34,7 +34,7 @@ pub struct PublicProblemConfig {
     pub time_limit_ms: i32,
     pub memory_limit_mb: i32,
     pub subgroups: Vec<Subgroup>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Deserialize, Serialize, Debug, Clone)]
@@ -113,7 +113,7 @@ pub struct ProblemQuestion {
     pub title: String,
     pub text: String,
     pub answer: String,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Deserialize, Serialize, Clone, Debug)]

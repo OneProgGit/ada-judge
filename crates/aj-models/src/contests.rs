@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -15,8 +15,8 @@ pub struct LeaderboardRow {
 pub struct ContestRequest {
     pub name_ru: String,
     pub name_en: String,
-    pub starts_at: Option<DateTime<Utc>>,
-    pub finishes_at: Option<DateTime<Utc>>,
+    pub starts_at: Option<Timestamp>,
+    pub finishes_at: Option<Timestamp>,
     pub statements_url_ru: String,
     pub statements_url_en: String,
     pub editorial_url_ru: String,
@@ -43,8 +43,8 @@ pub enum HideMode {
 
 impl HideMode {
     #[must_use]
-    pub fn hidden(&self, finishes_at: Option<DateTime<Utc>>) -> bool {
-        let now = Utc::now();
+    pub fn hidden(&self, finishes_at: Option<Timestamp>) -> bool {
+        let now = Timestamp::now();
 
         match self {
             Self::NotHidden => false,
@@ -63,8 +63,8 @@ pub struct PublicContestConfig {
     pub owner_login: Option<String>,
     pub name_ru: String,
     pub name_en: String,
-    pub starts_at: Option<DateTime<Utc>>,
-    pub finishes_at: Option<DateTime<Utc>>,
+    pub starts_at: Option<Timestamp>,
+    pub finishes_at: Option<Timestamp>,
     pub statements_url_ru: String,
     pub statements_url_en: String,
     pub editorial_url_ru: String,
@@ -74,7 +74,7 @@ pub struct PublicContestConfig {
     pub solutions_hidden: HideMode,
     pub leaderboard_hidden: HideMode,
     pub co_authors: Vec<i64>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -96,7 +96,7 @@ pub struct ContestPost {
     pub title_en: String,
     pub text_ru: String,
     pub text_en: String,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Deserialize, Serialize, Clone, Debug)]

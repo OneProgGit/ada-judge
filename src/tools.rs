@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use aj_models::{errors::AdaJudgeError, users::AdminLevel};
-use chrono::Utc;
+use jiff::Timestamp;
 use sqlx::PgPool;
 use tokio::fs;
 
@@ -23,7 +23,7 @@ pub async fn is_contest_active(
         return false;
     };
 
-    let now = Utc::now();
+    let now = Timestamp::now();
 
     (contest.starts_at.is_some_and(|starts_at| now >= starts_at)
         && (contest
@@ -46,7 +46,7 @@ pub async fn has_contest_started(
         return false;
     };
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     (contest.starts_at.is_some_and(|starts_at| now >= starts_at) && !contest.hidden)
         || is_allowed(user_id, contest.owner_id, admin_level)
         || contest.co_authors.binary_search(&user_id).is_ok()
@@ -62,7 +62,7 @@ pub async fn has_contest_finished(
         return false;
     };
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     (contest
         .finishes_at
         .is_some_and(|finishes_at| now >= finishes_at)

@@ -1,13 +1,13 @@
 [package]
 name = "aj-models"
-version = "1.0.0-beta1-dev4"
+version = "1.0.0-beta1-dev5"
 description = "Public data models for ada-judge frontends"
 license = "MIT"
 edition = "2024"
 
 [dependencies]
 serde.workspace = true
-chrono.workspace = true
+jiff.workspace = true
 sqlx.workspace = true
 sqlx.optional = true
 thiserror = "2.0.21"

@@ -1,5 +1,5 @@
 use crate::verdicts::{TestingVerdict, Verdict};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -75,5 +75,5 @@ pub struct Submission {
     pub subgroups_results: Vec<SubgroupResult>,
     pub tests_results: Vec<TestResult>,
     pub compilation_log: String,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
